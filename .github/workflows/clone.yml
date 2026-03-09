@@ -1,0 +1,26 @@
+name: Clone LEDE and Package
+on: [workflow_dispatch]  # 手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: sudo apt update && sudo apt install -y git zip
+
+      - name: Clone LEDE 17.01.4
+        run: |
+          git clone https://github.com/lede-project/source.git lede-17.01.4
+          cd lede-17.01.4
+          git checkout v17.01.4
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Package the source
+        run: zip -r lede-17.01.4-full.zip lede-17.01.4/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lede-17.01.4-full
+          path: lede-17.01.4-full.zip
